@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruleta DDL</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+button,canvas,label,summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--navy:#16213E;--navy2:#0F172E;--lime:#D2F23A;--white:#fff;--muted:#aab4d4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--navy);color:#fff;font-family:Futura,"Avenir Next",Avenir,system-ui,sans-serif;min-height:100vh}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 22px;background:var(--lime);color:var(--navy);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.sec{background:transparent;color:#fff;border:2px solid #44527f;font-weight:500;padding:8px 16px;font-size:14px}
+.hide{display:none!important}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 24px;flex-wrap:wrap}
+header .logo{height:80px;width:152px}
+header h1{font-size:clamp(20px,3vw,38px);letter-spacing:4px;color:var(--lime)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+#setup{max-width:760px;margin:0 auto;padding:8px 20px 40px;display:grid;gap:14px}
+#setup textarea{width:100%;height:230px;border-radius:16px;border:2px solid #44527f;background:var(--navy2);color:#fff;padding:14px;font:inherit;font-size:18px}
+label.op{display:flex;gap:10px;align-items:center;cursor:pointer}
+input[type=checkbox]{width:18px;height:18px;accent-color:#9fbd1f}
+details{background:var(--navy2);border-radius:16px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:12px 0}
+#err{color:#ffb4a2;min-height:1.2em}
+#game{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:0 24px 24px;align-items:start}
+@media(max-width:900px){#game{grid-template-columns:1fr}}
+.left{display:flex;flex-direction:column;align-items:center;gap:14px}
+#wheel{width:min(100%,calc(100vh - 285px));min-width:280px;aspect-ratio:1;cursor:pointer}
+#spin{font-size:24px;padding:14px 54px}
+#paso{font-size:clamp(17px,2.2vw,26px);letter-spacing:3px;font-weight:700;text-align:center;min-height:1.3em}
+.panel{background:var(--navy2);border-radius:20px;padding:18px}
+.turno small{display:block;color:var(--muted);letter-spacing:3px;font-size:13px}
+.turno b{display:block;font-size:34px;color:var(--lime);overflow-wrap:anywhere}
+#sigue{color:var(--muted);margin-top:4px;font-size:15px}
+#asig{list-style:none;margin-top:14px;display:grid;gap:6px;max-height:calc(100vh - 340px);overflow:auto}
+#asig li{display:flex;justify-content:space-between;gap:10px;background:#1d2a4f;border-radius:10px;padding:8px 12px;border-left:6px solid}
+#asig li span:last-child{text-align:right;font-weight:700}
+.leyenda{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:14px}
+.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+#modal,#fin{position:fixed;inset:0;background:rgba(5,9,22,.86);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5;overflow:auto}
+.box{background:#fff;color:var(--navy);border-radius:26px;padding:26px;width:min(560px,100%);text-align:center;margin:auto;animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.box .quien{letter-spacing:3px;font-size:14px;color:#5a678c}
+.box h2{font-size:clamp(28px,6vw,46px);line-height:1.05;margin:8px 0;overflow-wrap:anywhere}
+.box p{font-size:20px;margin:10px 0}
+.tag{display:inline-block;color:#fff;border-radius:999px;padding:6px 16px;font-weight:700;margin:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stats div{background:#eef0f7;border-radius:12px;padding:8px}
+.stats b{display:block;font-size:26px}
+.stats span{font-size:13px;color:#5a678c}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:14px 0}
+.grid button{border-radius:12px;color:#fff;padding:10px;font-size:15px}
+.box button.sec{color:var(--navy);border-color:#c8cde0}
+.box .acc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+#fin .box{width:min(760px,100%)}
+#modal{z-index:6}
+table{width:100%;border-collapse:collapse;margin-top:12px;text-align:left}
+td,th{padding:8px 10px;border-bottom:1px solid #dde1ec}
+#confeti{position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height:100%}
+</style>
+</head>
+<body>
+<header>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" class="logo" role="img" aria-label="DDL · Dobles de los Lunes"><rect width="760" height="400" rx="28" fill="#16213E"/><g stroke="#D2F23A" stroke-opacity="0.55" stroke-width="2.4" fill="none"><line x1="60" y1="63.0" x2="700" y2="63.0"/><line x1="60" y1="285.0" x2="700" y2="285.0"/><line x1="207.33333333333334" y1="63.0" x2="207.33333333333334" y2="285.0"/><line x1="552.6666666666666" y1="63.0" x2="552.6666666666666" y2="285.0"/><line x1="207.33333333333334" y1="174.0" x2="552.6666666666666" y2="174.0"/></g><rect x="60" y="26" width="640" height="296" fill="none" stroke="#D2F23A" stroke-opacity="0.9" stroke-width="4"/><line x1="380.0" y1="17" x2="380.0" y2="331" stroke="#D2F23A" stroke-opacity="0.9" stroke-width="3.2"/><circle cx="380.0" cy="17" r="4.2" fill="#D2F23A" fill-opacity="0.9"/><circle cx="380.0" cy="331" r="4.2" fill="#D2F23A" fill-opacity="0.9"/><circle cx="650" cy="140" r="38" fill="#16213E"/><defs>
+<radialGradient id="rgd1b" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#EAFB6A"/><stop offset=".5" stop-color="#D3F23C"/><stop offset="1" stop-color="#97B818"/></radialGradient>
+<radialGradient id="shd1b" cx=".5" cy=".5" r=".5"><stop offset=".62" stop-color="#1a2a00" stop-opacity="0"/><stop offset="1" stop-color="#1a2a00" stop-opacity=".42"/></radialGradient>
+<filter id="fed1b" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7"/>
+<feColorMatrix values="0 0 0 0 .25  0 0 0 0 .35  0 0 0 0 0  1.5 0 0 0 -.55"/></filter>
+<filter id="bld1b"><feGaussianBlur stdDeviation="2.4299999999999997"/></filter>
+<clipPath id="bcd1b"><circle cx="650" cy="140" r="27"/></clipPath></defs>
+<circle cx="650" cy="140" r="27" fill="url(#rgd1b)"/>
+<g clip-path="url(#bcd1b)">
+<rect x="623" y="113" width="54" height="54" filter="url(#fed1b)" opacity=".9"/>
+<g fill="none" stroke="#3f5600" stroke-opacity=".35" stroke-width="4.360500000000001" transform="translate(0.324 0.675) rotate(-28 650 140)">
+<circle cx="612.2" cy="140" r="27.0"/><circle cx="687.8" cy="140" r="27.0"/></g>
+<g fill="none" stroke="#F6F9E3" stroke-width="2.2950000000000004" transform="translate(0 0) rotate(-28 650 140)">
+<circle cx="612.2" cy="140" r="27.0"/><circle cx="687.8" cy="140" r="27.0"/></g>
+<circle cx="650" cy="140" r="27" fill="url(#shd1b)"/>
+<ellipse cx="640.55" cy="127.85" rx="10.26" ry="5.94" fill="#fff" opacity=".28" filter="url(#bld1b)" transform="rotate(-30 640.55 127.85)"/></g><g transform="translate(91.0 74.0)"><path d="M0 0H100A100 100 0 0 1 100 200H0Z M44 44V156H100A56 56 0 0 0 100 44ZM224 0H324A100 100 0 0 1 324 200H224Z M268 44V156H324A56 56 0 0 0 324 44ZM448 0H492V156H578V200H448Z" fill="#FFFFFF" fill-rule="evenodd" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round"/></g><path d="M174.85693359375 372.0V352.3984375H178.97021484375Q181.92822265625 352.3984375 183.64208984375 352.982421875Q185.48291015625 353.5537109375 186.98095703125 354.9248046875Q190.01513671875 357.6923828125 190.01513671875 362.19921875Q190.01513671875 366.71875 186.85400390625 369.51171875Q185.26708984375 370.908203125 183.52783203125 371.4541015625Q181.90283203125 372.0 178.91943359375 372.0ZM177.81494140625 369.2197265625H179.14794921875Q181.14111328125 369.2197265625 182.46142578125 368.80078125Q183.78173828125 368.3564453125 184.84814453125 367.3916015625Q187.03173828125 365.3984375 187.03173828125 362.19921875Q187.03173828125 358.974609375 184.87353515625 356.96875Q182.93115234375 355.1787109375 179.14794921875 355.1787109375H177.81494140625ZM199.75732421875 362.1103515625Q199.75732421875 357.9716796875 202.79150390625 355.0009765625Q205.81298828125 352.0302734375 210.05322265625 352.0302734375Q214.24267578125 352.0302734375 217.23876953125 355.0263671875Q220.24755859375 358.0224609375 220.24755859375 362.224609375Q220.24755859375 366.4521484375 217.22607421875 369.3974609375Q214.19189453125 372.35546875 209.90087890625 372.35546875Q206.10498046875 372.35546875 203.08349609375 369.7275390625Q199.75732421875 366.8203125 199.75732421875 362.1103515625ZM202.74072265625 362.1484375Q202.74072265625 365.3984375 204.92431640625 367.4931640625Q207.09521484375 369.587890625 209.93896484375 369.587890625Q213.02392578125 369.587890625 215.14404296875 367.455078125Q217.26416015625 365.296875 217.26416015625 362.19921875Q217.26416015625 359.0634765625 215.16943359375 356.943359375Q213.08740234375 354.810546875 210.01513671875 354.810546875Q206.95556640625 354.810546875 204.84814453125 356.943359375Q202.74072265625 359.05078125 202.74072265625 362.1484375ZM230.96728515625 372.0V352.3984375H233.91259765625Q235.88037109375 352.3984375 237.04833984375 352.703125Q238.22900390625 353.0078125 239.04150390625 353.7314453125Q239.86669921875 354.48046875 240.34912109375 355.59765625Q240.84423828125 356.7275390625 240.84423828125 357.8828125Q240.84423828125 359.990234375 239.23193359375 361.4501953125Q240.79345703125 361.9833984375 241.69482421875 363.31640625Q242.60888671875 364.63671875 242.60888671875 366.388671875Q242.60888671875 368.6865234375 240.98388671875 370.2734375Q240.00634765625 371.2509765625 238.78759765625 371.6318359375Q237.45458984375 372.0 235.44873046875 372.0ZM233.92529296875 360.8154296875H234.85205078125Q236.50244140625 360.8154296875 237.2705078125 360.08544921875Q238.03857421875 359.35546875 238.03857421875 357.93359375Q238.03857421875 356.5498046875 237.25146484375 355.83251953125Q236.46435546875 355.115234375 234.96630859375 355.115234375H233.92529296875ZM233.92529296875 369.2197265625H235.75341796875Q237.75927734375 369.2197265625 238.69873046875 368.4326171875Q239.68896484375 367.58203125 239.68896484375 366.2744140625Q239.68896484375 365.0048828125 238.73681640625 364.1416015625Q237.81005859375 363.291015625 235.42333984375 363.291015625H233.92529296875ZM256.29931640625 352.3984375V369.2197265625H262.06298828125V372.0H253.34130859375V352.3984375ZM282.68505859375 355.1787109375H274.82666015625V359.888671875H282.45654296875V362.6689453125H274.82666015625V369.2197265625H282.68505859375V372.0H271.86865234375V352.3984375H282.68505859375ZM304.65283203125 355.318359375 302.25341796875 356.740234375Q301.58056640625 355.572265625 300.97119140625 355.216796875Q300.33642578125 354.810546875 299.33349609375 354.810546875Q298.10205078125 354.810546875 297.28955078125 355.5087890625Q296.47705078125 356.1943359375 296.47705078125 357.2353515625Q296.47705078125 358.669921875 298.60986328125 359.5458984375L300.56494140625 360.345703125Q302.95166015625 361.310546875 304.05615234375 362.70068359375Q305.16064453125 364.0908203125 305.16064453125 366.109375Q305.16064453125 368.8134765625 303.35791015625 370.578125Q301.54248046875 372.35546875 298.85107421875 372.35546875Q296.29931640625 372.35546875 294.63623046875 370.8447265625Q292.99853515625 369.333984375 292.59228515625 366.591796875L295.58837890625 365.931640625Q295.79150390625 367.658203125 296.29931640625 368.318359375Q297.21337890625 369.587890625 298.96533203125 369.587890625Q300.34912109375 369.587890625 301.26318359375 368.6611328125Q302.17724609375 367.734375 302.17724609375 366.3125Q302.17724609375 365.7412109375 302.0185546875 365.26513671875Q301.85986328125 364.7890625 301.5234375 364.38916015625Q301.18701171875 363.9892578125 300.65380859375 363.64013671875Q300.12060546875 363.291015625 299.38427734375 362.9736328125L297.49267578125 362.1865234375Q293.46826171875 360.4853515625 293.46826171875 357.2099609375Q293.46826171875 355.0009765625 295.15673828125 353.515625Q296.84521484375 352.017578125 299.35888671875 352.017578125Q302.74853515625 352.017578125 304.65283203125 355.318359375ZM330.75146484375 372.0V352.3984375H334.86474609375Q337.82275390625 352.3984375 339.53662109375 352.982421875Q341.37744140625 353.5537109375 342.87548828125 354.9248046875Q345.90966796875 357.6923828125 345.90966796875 362.19921875Q345.90966796875 366.71875 342.74853515625 369.51171875Q341.16162109375 370.908203125 339.42236328125 371.4541015625Q337.79736328125 372.0 334.81396484375 372.0ZM333.70947265625 369.2197265625H335.04248046875Q337.03564453125 369.2197265625 338.35595703125 368.80078125Q339.67626953125 368.3564453125 340.74267578125 367.3916015625Q342.92626953125 365.3984375 342.92626953125 362.19921875Q342.92626953125 358.974609375 340.76806640625 356.96875Q338.82568359375 355.1787109375 335.04248046875 355.1787109375H333.70947265625ZM367.44580078125 355.1787109375H359.58740234375V359.888671875H367.21728515625V362.6689453125H359.58740234375V369.2197265625H367.44580078125V372.0H356.62939453125V352.3984375H367.44580078125ZM396.31201171875 352.3984375V369.2197265625H402.07568359375V372.0H393.35400390625V352.3984375ZM410.90380859375 362.1103515625Q410.90380859375 357.9716796875 413.93798828125 355.0009765625Q416.95947265625 352.0302734375 421.19970703125 352.0302734375Q425.38916015625 352.0302734375 428.38525390625 355.0263671875Q431.39404296875 358.0224609375 431.39404296875 362.224609375Q431.39404296875 366.4521484375 428.37255859375 369.3974609375Q425.33837890625 372.35546875 421.04736328125 372.35546875Q417.25146484375 372.35546875 414.22998046875 369.7275390625Q410.90380859375 366.8203125 410.90380859375 362.1103515625ZM413.88720703125 362.1484375Q413.88720703125 365.3984375 416.07080078125 367.4931640625Q418.24169921875 369.587890625 421.08544921875 369.587890625Q424.17041015625 369.587890625 426.29052734375 367.455078125Q428.41064453125 365.296875 428.41064453125 362.19921875Q428.41064453125 359.0634765625 426.31591796875 356.943359375Q424.23388671875 354.810546875 421.16162109375 354.810546875Q418.10205078125 354.810546875 415.99462890625 356.943359375Q413.88720703125 359.05078125 413.88720703125 362.1484375ZM453.19677734375 355.318359375 450.79736328125 356.740234375Q450.12451171875 355.572265625 449.51513671875 355.216796875Q448.88037109375 354.810546875 447.87744140625 354.810546875Q446.64599609375 354.810546875 445.83349609375 355.5087890625Q445.02099609375 356.1943359375 445.02099609375 357.2353515625Q445.02099609375 358.669921875 447.15380859375 359.5458984375L449.10888671875 360.345703125Q451.49560546875 361.310546875 452.60009765625 362.70068359375Q453.70458984375 364.0908203125 453.70458984375 366.109375Q453.70458984375 368.8134765625 451.90185546875 370.578125Q450.08642578125 372.35546875 447.39501953125 372.35546875Q444.84326171875 372.35546875 443.18017578125 370.8447265625Q441.54248046875 369.333984375 441.13623046875 366.591796875L444.13232421875 365.931640625Q444.33544921875 367.658203125 444.84326171875 368.318359375Q445.75732421875 369.587890625 447.50927734375 369.587890625Q448.89306640625 369.587890625 449.80712890625 368.6611328125Q450.72119140625 367.734375 450.72119140625 366.3125Q450.72119140625 365.7412109375 450.5625 365.26513671875Q450.40380859375 364.7890625 450.0673828125 364.38916015625Q449.73095703125 363.9892578125 449.19775390625 363.64013671875Q448.66455078125 363.291015625 447.92822265625 362.9736328125L446.03662109375 362.1865234375Q442.01220703125 360.4853515625 442.01220703125 357.2099609375Q442.01220703125 355.0009765625 443.70068359375 353.515625Q445.38916015625 352.017578125 447.90283203125 352.017578125Q451.29248046875 352.017578125 453.19677734375 355.318359375ZM482.25341796875 352.3984375V369.2197265625H488.01708984375V372.0H479.29541015625V352.3984375ZM500.78076171875 352.3984375V364.205078125Q500.78076171875 366.7314453125 501.60595703125 367.8994140625Q502.83740234375 369.587890625 505.07177734375 369.587890625Q507.31884765625 369.587890625 508.55029296875 367.8994140625Q509.37548828125 366.76953125 509.37548828125 364.205078125V352.3984375H512.33349609375V365.017578125Q512.33349609375 368.115234375 510.40380859375 370.12109375Q508.23291015625 372.35546875 505.07177734375 372.35546875Q501.91064453125 372.35546875 499.75244140625 370.12109375Q497.82275390625 368.115234375 497.82275390625 365.017578125V352.3984375ZM524.03076171875 372.0V351.0654296875L538.32568359375 366.0205078125V352.3984375H541.28369140625V373.193359375L526.98876953125 358.2763671875V372.0ZM563.79736328125 355.1787109375H555.93896484375V359.888671875H563.56884765625V362.6689453125H555.93896484375V369.2197265625H563.79736328125V372.0H552.98095703125V352.3984375H563.79736328125ZM585.76513671875 355.318359375 583.36572265625 356.740234375Q582.69287109375 355.572265625 582.08349609375 355.216796875Q581.44873046875 354.810546875 580.44580078125 354.810546875Q579.21435546875 354.810546875 578.40185546875 355.5087890625Q577.58935546875 356.1943359375 577.58935546875 357.2353515625Q577.58935546875 358.669921875 579.72216796875 359.5458984375L581.67724609375 360.345703125Q584.06396484375 361.310546875 585.16845703125 362.70068359375Q586.27294921875 364.0908203125 586.27294921875 366.109375Q586.27294921875 368.8134765625 584.47021484375 370.578125Q582.65478515625 372.35546875 579.96337890625 372.35546875Q577.41162109375 372.35546875 575.74853515625 370.8447265625Q574.11083984375 369.333984375 573.70458984375 366.591796875L576.70068359375 365.931640625Q576.90380859375 367.658203125 577.41162109375 368.318359375Q578.32568359375 369.587890625 580.07763671875 369.587890625Q581.46142578125 369.587890625 582.37548828125 368.6611328125Q583.28955078125 367.734375 583.28955078125 366.3125Q583.28955078125 365.7412109375 583.130859375 365.26513671875Q582.97216796875 364.7890625 582.6357421875 364.38916015625Q582.29931640625 363.9892578125 581.76611328125 363.64013671875Q581.23291015625 363.291015625 580.49658203125 362.9736328125L578.60498046875 362.1865234375Q574.58056640625 360.4853515625 574.58056640625 357.2099609375Q574.58056640625 355.0009765625 576.26904296875 353.515625Q577.95751953125 352.017578125 580.47119140625 352.017578125Q583.86083984375 352.017578125 585.76513671875 355.318359375Z" fill="#FFFFFF"/><line x1="60" y1="364" x2="154.50830078125" y2="364" stroke="#D2F23A" stroke-width="2.4" stroke-opacity=".85"/><line x1="605.49169921875" y1="364" x2="700" y2="364" stroke="#D2F23A" stroke-width="2.4" stroke-opacity=".85"/></svg>
+  <h1>RULETA DE TENISTAS</h1>
+  <div class="tools">
+    <button class="sec" id="bSonido" onclick="sonido()">🔊 Sonido</button>
+    <button class="sec" id="bPantalla" onclick="pantalla()">⛶ Pantalla completa</button>
+    <button class="sec hide" id="bDeshacer" onclick="deshacer()">↩ Deshacer</button>
+    <button class="sec hide" id="bReiniciar" onclick="reiniciar()">Reiniciar</button>
+  </div>
+</header>
+
+<section id="setup">
+  <label for="names"><b>Participantes</b> (un nombre por línea, máximo 20)</label>
+  <textarea id="names" placeholder="Escribe aquí los nombres"></textarea>
+  <label class="op"><input type="checkbox" id="mezclar" checked> Sortear el orden de los turnos</label>
+  <label class="op"><input type="checkbox" id="comodines" checked> Incluir comodines: un «Tú escoges» y un «Robo»</label>
+  <details>
+    <summary>Tenistas en la ruleta (<span id="cuantos">20</span>)</summary>
+    <div id="lista"></div>
+    <button class="sec" onclick="marcar([])">Marcar los 20</button>
+    <button class="sec" onclick="marcar([8,15,17,19])">Dejar 16 (sin Cobolli, Menšík, Hurkacz y Humbert)</button>
+  </details>
+  <div id="err"></div>
+  <button onclick="empezar()">Empezar 🎾</button>
+</section>
+
+<main id="game" class="hide">
+  <div class="left">
+    <div id="paso"></div>
+    <canvas id="wheel" width="1000" height="1000" onclick="girar()"></canvas>
+    <button id="spin" onclick="girar()">¡GIRAR!</button>
+    <div class="leyenda" id="leyenda">
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="turno"><small>LE TOCA A</small><b id="actual"></b><div id="sigue"></div></div>
+    <ul id="asig"></ul>
+  </aside>
+</main>
+
+<div id="modal" class="hide"><div class="box" id="mbox"></div></div>
+<div id="fin" class="hide"><div class="box" id="fbox"></div></div>
+<canvas id="confeti"></canvas>
+
+<script>
+/* Nombre|Apellido|País|Saque,Derecha,Revés,Volea,Físico,Mental|Superficie (mismos datos y números de las cartas impresas) */
+const RAW=`Alexander|Zverev|GER|10,8,9,6,8,8|A
+Jannik|Sinner|ITA|8,9,9,7,8,8|C
+Carlos|Alcaraz|ESP|7,9,8,9,8,8|A
+Novak|Djokovic|SRB|7,8,9,7,9,9|C
+Daniil|Medvedev|RUS|8,7,9,6,9,10|D
+Ben|Shelton|USA|10,9,6,8,8,8|D
+Félix|Auger-Aliassime|CAN|10,8,8,7,8,8|D
+Flavio|Cobolli|ITA|7,9,8,7,9,9|A
+Taylor|Fritz|USA|9,10,7,6,8,9|D
+Alex|de Minaur|AUS|5,8,9,8,10,9|C
+Jack|Draper|GBR|8,9,8,8,8,8|C
+Lorenzo|Musetti|ITA|6,8,10,9,8,8|A
+Holger|Rune|DEN|7,9,7,8,9,9|A
+Stefanos|Tsitsipas|GRE|8,9,8,9,7,8|A
+Jakub|Menšík|CZE|10,8,7,8,8,8|D
+João|Fonseca|BRA|8,10,7,7,9,8|A
+Hubert|Hurkacz|POL|10,8,7,9,7,8|C
+Alejandro|Tabilo|CHI|7,9,8,8,8,9|D
+Ugo|Humbert|FRA|8,9,7,9,8,8|C
+Alexander|Bublik|KAZ|9,7,6,10,8,9|D`;
+const STATS=["Saque","Derecha","Revés","Volea","Físico","Mental"];
+const SURF={A:["Arcilla","#c2562b"],C:["Césped","#3f7d3a"],D:["Dura","#2b5fa8"]};
+const DECK=RAW.split("\n").map((l,i)=>{const [nom,ape,pais,st,sf]=l.split("|");return{id:i+1,nom,ape,pais,st:st.split(",").map(Number),sf}});
+const REG={
+  eu:{n:"Europa",e:"🌍",c:"#4a4fc4",p:["GER","ITA","ESP","SRB","RUS","GBR","DEN","GRE","CZE","POL","FRA"]},
+  na:{n:"Norteamérica",e:"🗽",c:"#b3363b",p:["USA","CAN"]},
+  sa:{n:"Sudamérica",e:"🌴",c:"#12876a",p:["BRA","CHI"]},
+  ao:{n:"Asia y Oceanía",e:"🌏",c:"#c9760f",p:["AUS","KAZ"]}};
+const COM={escoge:["🎯","TÚ ESCOGES"],robo:["🦹","ROBO"]};
+
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mezcla=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY="ddlRuletaTenistas";
+let S=null, HIST=[], ROT=0, SPIN=false, DUR=5500, MUDO=false, AC=null;
+
+/* ---------- inicio ---------- */
+$("lista").innerHTML=DECK.map(c=>`<label class="op"><input type="checkbox" value="${c.id}" checked> ${c.ape}</label>`).join("");
+$("lista").addEventListener("change",contar);
+function elegidos(){return [...document.querySelectorAll("#lista input:checked")].map(x=>+x.value)}
+function contar(){$("cuantos").textContent=elegidos().length}
+function marcar(fuera){document.querySelectorAll("#lista input").forEach(x=>x.checked=!fuera.includes(+x.value));contar()}
+
+function empezar(){
+  const n=$("names").value.split("\n").map(s=>s.trim()).filter(Boolean), pool=elegidos();
+  const err=m=>$("err").textContent=m;
+  if(!n.length) return err("Escribe al menos un nombre.");
+  if(n.length>20) return err("Máximo 20 participantes: hay una carta para cada uno.");
+  if(new Set(n.map(x=>x.toLowerCase())).size!==n.length) return err("Hay nombres repetidos: agrega la inicial o el apellido.");
+  if(pool.length<n.length) return err(`Hay ${n.length} participantes y solo ${pool.length} tenistas marcados.`);
+  err("");
+  audio();
+  S={region:null,queue:$("mezclar").checked?mezcla(n):n,asig:[],orden:mezcla(pool),usados:[],com:$("comodines").checked};
+  HIST=[];ROT=0;guardar();pintar();
+}
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify({S,HIST}))}catch(e){}}
+function reiniciar(){
+  if(SPIN)return;
+  abrir(`<h2>¿Borrar el sorteo?</h2><p>Se pierden los tenistas ya repartidos.</p><div class="acc"><button class="sec" onclick="$('modal').classList.add('hide')">Cancelar</button><button onclick="borrar()">Sí, empezar de nuevo</button></div>`);
+}
+function borrar(){
+  S=null;HIST=[];try{localStorage.removeItem(KEY)}catch(e){}
+  $("modal").classList.add("hide");pintar();
+}
+function deshacer(){
+  if(SPIN||!HIST.length)return;
+  S=JSON.parse(HIST.pop());$("modal").classList.add("hide");guardar();pintar();
+}
+
+/* ---------- ruleta ---------- */
+function libres(){const t=new Set(S.asig.map(a=>a.id));return S.orden.filter(id=>!t.has(id))}
+/* el Robo se ve desde el inicio, pero la ruleta solo puede caer en él cuando ya tienen tenista 5 personas (o la mitad, si son menos de 10) */
+const minRobo=()=>Math.min(5,Math.ceil((S.asig.length+S.queue.length)/2));
+const bloqueado=x=>x.t==="c"&&x.k==="robo"&&S.asig.length<minRobo();
+const region=id=>Object.keys(REG).find(k=>REG[k].p.includes(DECK[id-1].pais));
+const deRegion=k=>libres().filter(id=>region(id)===k);
+/* paso 1: regiones (tajada ancha) y comodines (angosta); paso 2: tenistas de la región */
+function items(){
+  if(S.region) return deRegion(S.region).map(id=>({t:"j",id,w:1}));
+  const l=Object.keys(REG).filter(k=>deRegion(k).length).map(k=>({t:"r",k,w:3}));
+  if(!S.com) return l;
+  const c=Object.keys(COM).filter(k=>!S.usados.includes(k));
+  const paso=(l.length+c.length)/(c.length||1);
+  c.forEach((k,i)=>l.splice(Math.min(l.length,Math.round(i*paso+1)),0,{t:"c",k,w:1}));
+  return l;
+}
+function arcos(it){const tot=it.reduce((s,x)=>s+x.w,0);let a=0;return it.map(x=>{const d=360*x.w/tot,o={x,a,d};a+=d;return o})}
+function bajoPuntero(arc){const g=(((-90-ROT)%360)+360)%360,i=arc.findIndex(o=>g<o.a+o.d);return i<0?arc.length-1:i}
+function dibujar(){
+  const c=$("wheel").getContext("2d"),W=1000,cx=500,cy=512,R=465,G=Math.PI/180;
+  c.clearRect(0,0,W,W);
+  c.beginPath();c.arc(cx,cy,R+18,0,7);c.fillStyle="#D2F23A";c.fill();
+  arcos(items()).forEach(({x,a,d},i)=>{
+    const a0=(ROT+a)*G,da=d*G;
+    let color,txt,tinta="#fff";
+    if(x.t==="c"){color=i%2?"#D2F23A":"#e6ff6b";txt=COM[x.k][0]+" "+COM[x.k][1];tinta="#16213E"}
+    else if(x.t==="r"){color=REG[x.k].c;txt=REG[x.k].e+" "+REG[x.k].n.toUpperCase()}
+    else{const j=DECK[x.id-1];color=SURF[j.sf][1];txt=j.ape}
+    c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R,a0,a0+da);c.closePath();
+    c.fillStyle=color;c.fill();c.lineWidth=4;c.strokeStyle="#fff";c.stroke();
+    c.save();c.translate(cx,cy);c.rotate(a0+da/2);c.textAlign="right";c.textBaseline="middle";c.fillStyle=tinta;
+    let s=Math.min(x.t==="c"?38:48,Math.max(20,R*da*.5));
+    do{c.font=`700 ${s}px Futura,"Avenir Next",sans-serif`;s--}while(c.measureText(txt).width>R-125&&s>14);
+    c.fillText(txt,R-22,0);c.restore();
+  });
+  c.beginPath();c.arc(cx,cy,78,0,7);c.fillStyle="#16213E";c.fill();c.lineWidth=10;c.strokeStyle="#D2F23A";c.stroke();
+  c.font="70px serif";c.textAlign="center";c.textBaseline="middle";c.fillText(S.region?REG[S.region].e:"🎾",cx,cy+5);
+  c.beginPath();c.moveTo(cx-36,6);c.lineTo(cx+36,6);c.lineTo(cx,98);c.closePath();c.fillStyle="#fff";c.fill();c.lineWidth=8;c.strokeStyle="#16213E";c.stroke();
+}
+function girar(){
+  if(SPIN||!S||!S.queue.length||!$("modal").classList.contains("hide"))return;
+  audio();
+  const it=items(),arc=arcos(it),puede=arc.filter(o=>!bloqueado(o.x));
+  let azar=Math.random()*puede.reduce((s,o)=>s+o.d,0);
+  const gana=arc.indexOf(puede.find(o=>(azar-=o.d)<0)||puede[puede.length-1]);
+  let fin=-90-(arc[gana].a+arc[gana].d*(.12+Math.random()*.76));
+  while(fin<ROT+360*6)fin+=360;
+  const ini=ROT,t0=performance.now();let ult=-1;
+  SPIN=true;$("spin").disabled=true;
+  const paso=()=>{
+    const p=Math.min(1,(performance.now()-t0)/DUR),e=1-Math.pow(1-p,4);
+    ROT=ini+(fin-ini)*e;dibujar();
+    const bajo=bajoPuntero(arc);
+    if(bajo!==ult){ult=bajo;tono(900,.03,.08,"square")}
+    if(p<1)return requestAnimationFrame(paso);
+    SPIN=false;$("spin").disabled=false;resultado(it[gana]);
+  };
+  requestAnimationFrame(paso);
+}
+
+/* ---------- resultados ---------- */
+function anotar(){HIST.push(JSON.stringify(S))}
+function abrir(html){$("mbox").innerHTML=html;const m=$("modal");m.classList.add("hide");void m.offsetWidth;m.classList.remove("hide")}
+function cerrar(){$("modal").classList.add("hide");guardar();pintar()}
+function ficha(id,quien){
+  const d=DECK[id-1];
+  abrir(`<div class="quien">${esc(quien).toUpperCase()} JUEGA CON</div><h2>${d.nom}<br>${d.ape}</h2>
+   <span class="tag" style="background:#16213E">${d.pais} · Carta Nº ${String(id).padStart(2,"0")}</span><span class="tag" style="background:${SURF[d.sf][1]}">${SURF[d.sf][0]} (+1)</span>
+   <div class="stats">${d.st.map((v,i)=>`<div><b>${v}</b><span>${i+1}. ${STATS[i]}</span></div>`).join("")}</div>
+   <div class="acc"><button data-ok onclick="cerrar()">Entregar carta y seguir ▶</button></div>`);
+  fanfarria();confeti();
+}
+function asignar(id){
+  const q=S.queue.shift();S.asig.push({name:q,id});S.region=null;guardar();ficha(id,q);
+}
+function resultado(x){
+  const q=S.queue[0];
+  if(x.t==="j"){anotar();return asignar(x.id)}
+  if(x.t==="r"){
+    anotar();S.region=x.k;guardar();fanfarria();
+    const r=REG[x.k],hay=deRegion(x.k),varios=hay.length>1;
+    return abrir(`<div class="quien">${esc(q).toUpperCase()} VIAJA A</div><h2>${r.e}<br>${r.n}</h2>
+     <p>${varios?`Hay <b>${hay.length}</b> tenistas esperando.`:"¡Solo queda un tenista en esta región!"}</p>
+     <div class="acc"><button data-ok onclick="${varios?"cerrar()":`asignar(${hay[0]})`}">${varios?"Girar sus tenistas ▶":"Descubrir quién es ▶"}</button></div>`);
+  }
+  const cab=`<div class="quien">${esc(q).toUpperCase()} SACÓ EL COMODÍN</div><h2>${COM[x.k][0]} ${COM[x.k][1]}</h2>`;
+  fanfarria();
+  if(x.k==="escoge"){
+    abrir(cab+`<p>Toca el tenista que quieras.</p><div class="grid">${libres().sort((a,b)=>a-b).map(id=>`<button style="background:${SURF[DECK[id-1].sf][1]}" onclick="escoger(${id})">${DECK[id-1].ape}</button>`).join("")}</div>`);
+    confeti();
+  }else if(x.k==="robo"){
+    abrir(cab+`<p>Quítale el tenista a quien quieras. La víctima vuelve a girar.</p><div class="grid">${S.asig.map((a,i)=>`<button style="background:${SURF[DECK[a.id-1].sf][1]}" onclick="robar(${i})">${esc(a.name)}<br><small>${DECK[a.id-1].ape}</small></button>`).join("")}</div>
+     <div class="acc"><button class="sec" onclick="usar('robo')">Los perdono, vuelvo a girar</button></div>`);
+  }
+}
+function usar(k){anotar();S.usados.push(k);cerrar()}
+function escoger(id){anotar();S.usados.push("escoge");asignar(id)}
+function robar(i){
+  anotar();S.usados.push("robo");
+  const ladron=S.queue.shift(),v=S.asig.splice(i,1)[0];
+  S.asig.push({name:ladron,id:v.id});S.queue.unshift(v.name);guardar();ficha(v.id,ladron);
+}
+
+/* ---------- pantalla ---------- */
+function pintar(){
+  const hay=!!S;
+  $("setup").classList.toggle("hide",hay);$("game").classList.toggle("hide",!hay);
+  $("bReiniciar").classList.toggle("hide",!hay);$("bDeshacer").classList.toggle("hide",!hay||!HIST.length);
+  const terminado=hay&&!S.queue.length;
+  $("fin").classList.toggle("hide",!terminado);
+  if(!hay)return;
+  $("actual").textContent=S.queue[0]||"¡Todos listos!";
+  $("sigue").textContent=S.queue.length>1?`Sigue: ${S.queue[1]} · faltan ${S.queue.length}`:S.queue.length?"Último turno":"";
+  $("asig").innerHTML=S.asig.slice().reverse().map(a=>{const d=DECK[a.id-1];return `<li style="border-color:${SURF[d.sf][1]}"><span>${esc(a.name)}</span><span>${d.ape}</span></li>`}).join("");
+  $("spin").classList.toggle("hide",terminado);
+  const r=S.region&&REG[S.region], cuad=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
+  $("paso").textContent=terminado?"":r?`PASO 2 · ${r.n.toUpperCase()}: ¿QUIÉN TE TOCA?`:"PASO 1 · ¿DE QUÉ REGIÓN?";
+  $("spin").textContent=r?"¡GIRAR TENISTA!":"¡GIRAR REGIÓN!";
+  $("leyenda").innerHTML=(r?Object.values(SURF).map(x=>cuad(x[1],x[0])).join(""):S.com?cuad("#D2F23A","Comodín"):"")+`<span>${matchMedia("(pointer:coarse)").matches?"Toca la ruleta o el botón para girar":"Barra espaciadora = girar / continuar"}</span>`;
+  dibujar();
+  if(terminado){
+    $("fbox").innerHTML=`<div class="quien">SORTEO COMPLETO</div><h2>¡Al cuadro! 🏆</h2>
+     <table><tr><th>Participante</th><th>Tenista</th><th>Carta</th><th>Superficie</th></tr>${S.asig.map(a=>{const d=DECK[a.id-1];return `<tr><td>${esc(a.name)}</td><td><b>${d.nom} ${d.ape}</b></td><td>Nº ${String(a.id).padStart(2,"0")}</td><td>${SURF[d.sf][0]}</td></tr>`}).join("")}</table>
+     <div class="acc"><button class="sec" onclick="deshacer()">↩ Deshacer</button><button onclick="reiniciar()">Nuevo sorteo</button></div>`;
+  }
+}
+function pantalla(){const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p)p.catch(()=>{})}
+if(!document.fullscreenEnabled)$("bPantalla").classList.add("hide");
+
+/* ---------- sonido y confeti ---------- */
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
+function tono(f,dur,vol,tipo,cuando=0){
+  if(MUDO||!AC)return;
+  const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+cuando;
+  o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur);
+}
+function fanfarria(){[523,659,784,1047].forEach((f,i)=>tono(f,i===3?.6:.18,.16,"triangle",i*.12))}
+function sonido(){MUDO=!MUDO;$("bSonido").textContent=MUDO?"🔇 Sin sonido":"🔊 Sonido"}
+let PAPEL=[],ANIM=false;
+function confeti(){
+  const cv=$("confeti");cv.width=innerWidth;cv.height=innerHeight;
+  for(let i=0;i<150;i++)PAPEL.push({x:Math.random()*cv.width,y:-Math.random()*cv.height*.5,vx:Math.random()*4-2,vy:2+Math.random()*5,s:6+Math.random()*9,c:["#D2F23A","#c2562b","#3f7d3a","#2b5fa8","#fff","#ffcc33"][i%6],r:Math.random()*6});
+  if(ANIM)return;ANIM=true;
+  const c=cv.getContext("2d");
+  (function f(){
+    c.clearRect(0,0,cv.width,cv.height);
+    PAPEL=PAPEL.filter(p=>p.y<cv.height+20);
+    PAPEL.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.15;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()});
+    if(PAPEL.length)requestAnimationFrame(f);else ANIM=false;
+  })();
+}
+
+/* barra espaciadora: gira o continúa */
+const escribiendo=e=>/^(TEXTAREA|INPUT|SUMMARY)$/.test(e.target.tagName);
+document.addEventListener("keydown",e=>{
+  if(e.code!=="Space"||!S||escribiendo(e))return;
+  e.preventDefault();if(e.repeat)return;
+  if(!$("modal").classList.contains("hide")){const b=$("mbox").querySelector("[data-ok]");if(b)b.click()}
+  else girar();
+});
+document.addEventListener("keyup",e=>{if(e.code==="Space"&&S&&!escribiendo(e))e.preventDefault()});
+
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.S){S=g.S;HIST=g.HIST||[]}}catch(e){}
+pintar();
+</script>
+</body>
+</html>
