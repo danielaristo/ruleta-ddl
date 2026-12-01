@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruleta de superficies</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--verde:#0b3d2e;--crema:#f6f1e3;--oro:#c9a227;--A:#c2562b;--C:#3f7d3a;--D:#2b5fa8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--verde);color:var(--crema);font:16px/1.4 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;text-align:center}
+h1{font:700 clamp(1.4rem,4vw,2.2rem) Georgia,serif;margin:0;letter-spacing:.05em}
+#wrap{position:relative;width:min(88vw,62vh,560px);aspect-ratio:1}
+canvas{width:100%;height:100%;display:block;cursor:pointer;filter:drop-shadow(0 8px 18px #0008)}
+#res{min-height:64px;display:flex;align-items:center;justify-content:center}
+#res .big{font:700 clamp(1.6rem,5vw,2.6rem) Georgia,serif;color:#fff;padding:6px 34px;border-radius:40px;border:3px solid var(--crema)}
+#res .hint{opacity:.7}
+button{font:600 1.1rem "Segoe UI",sans-serif;cursor:pointer;border:0;border-radius:40px;padding:12px 34px;background:var(--oro);color:var(--verde)}
+button:disabled{opacity:.5;cursor:default}
+#hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;min-height:26px;font-size:.85rem;opacity:.9}
+#hist span{padding:2px 11px;border-radius:14px;color:#fff}
+.small{font-size:.8rem;opacity:.65}
+button,canvas{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){.small{display:none}}
+</style>
+</head>
+<body>
+<h1>🎾 RULETA DE SUPERFICIES</h1>
+<div id="wrap"><canvas id="w" width="900" height="900" onclick="girar()"></canvas></div>
+<div id="res"><span class="hint">Toca la ruleta o pulsa el botón para girar</span></div>
+<button id="btn" onclick="girar()">Girar ruleta</button>
+<div id="hist"></div>
+<div class="small">Barra espaciadora = girar · Pantalla completa con F11</div>
+
+<script>
+const SURF={A:{n:"Arcilla",c:"#c2562b"},C:{n:"Césped",c:"#3f7d3a"},D:{n:"Dura",c:"#2b5fa8"}};
+const SL=["A","C","D","A","C","D"];
+let ROT=0, SPIN=false;
+const cv=document.getElementById("w"), c=cv.getContext("2d");
+
+function draw(){
+  const W=cv.width, cx=W/2, cy=W/2+14, R=W/2-44;
+  c.clearRect(0,0,W,W);
+  c.beginPath(); c.arc(cx,cy,R+14,0,7); c.fillStyle="#c9a227"; c.fill();
+  SL.forEach((k,i)=>{
+    const a0=(i*60+ROT)*Math.PI/180, a1=((i+1)*60+ROT)*Math.PI/180;
+    c.beginPath(); c.moveTo(cx,cy); c.arc(cx,cy,R,a0,a1); c.closePath();
+    c.fillStyle=SURF[k].c; c.fill(); c.lineWidth=7; c.strokeStyle="#f6f1e3"; c.stroke();
+    c.save(); c.translate(cx,cy); c.rotate((a0+a1)/2); c.textAlign="right"; c.fillStyle="#fff";
+    c.font="700 54px Georgia,serif"; c.fillText(SURF[k].n,R-34,19); c.restore();
+  });
+  c.beginPath(); c.arc(cx,cy,50,0,7); c.fillStyle="#0b3d2e"; c.fill(); c.lineWidth=9; c.strokeStyle="#c9a227"; c.stroke();
+  c.font="44px serif"; c.textAlign="center"; c.fillText("🎾",cx,cy+15);
+  c.beginPath(); c.moveTo(cx-30,6); c.lineTo(cx+30,6); c.lineTo(cx,84); c.closePath();
+  c.fillStyle="#fffdf7"; c.fill(); c.lineWidth=6; c.strokeStyle="#0b3d2e"; c.stroke();
+}
+function girar(){
+  if(SPIN) return; SPIN=true;
+  document.getElementById("btn").disabled=true;
+  document.getElementById("res").innerHTML='<span class="hint">Girando…</span>';
+  const extra=360*6+Math.random()*360, start=ROT, t0=performance.now(), dur=5000;
+  (function step(t){
+    const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,4);
+    ROT=start+extra*e; draw();
+    if(p<1) return requestAnimationFrame(step);
+    SPIN=false; document.getElementById("btn").disabled=false;
+    const ang=(((-90-ROT)%360)+360)%360, k=SL[Math.floor(ang/60)];
+    document.getElementById("res").innerHTML=`<div class="big" style="background:${SURF[k].c}">${SURF[k].n}</div>`;
+    const h=document.getElementById("hist"), s=document.createElement("span");
+    s.textContent=SURF[k].n; s.style.background=SURF[k].c; h.prepend(s);
+    while(h.children.length>10) h.lastChild.remove();
+  })(t0);
+}
+document.addEventListener("keydown",e=>{ if(e.code==="Space"){e.preventDefault();girar();} });
+draw();
+</script>
+</body>
+</html>
