@@ -56,7 +56,12 @@ canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 18px #0008)
 <section id="setup">
   <h1>🎾 MATCH POINT</h1>
   <p>Trivia de tenis por equipos. La ruleta elige la categoría, cada pregunta vale 1 punto. Tú marcas qué equipo acertó (o que nadie acertó) y decides cuándo cambiar de pregunta.</p>
-  <textarea id="teams" placeholder="Un equipo por línea (2 a 6)&#10;Los Aces&#10;Doble Falta&#10;..."></textarea>
+  <div style="text-align:left;font-weight:700;margin:6px 0">1. Participantes</div>
+  <textarea id="pers" style="min-height:120px" placeholder="Un nombre por línea (o separados por comas)&#10;Ana&#10;Luis&#10;Pedro&#10;..."></textarea>
+  <p style="margin:10px 0"><button onclick="sortear()">🎲 Armar equipos de 2-3</button> <span id="cuentaP" style="opacity:.8;margin-left:8px"></span></p>
+  <div id="prev"></div>
+  <div style="text-align:left;font-weight:700;margin:14px 0 6px">2. Equipos <span style="font-weight:400;opacity:.75">(se llenan solos al armar; también puedes escribirlos o corregirlos)</span></div>
+  <textarea id="teams" style="min-height:110px" placeholder="Un equipo por línea (2 a 6)&#10;Ana-Luis-Pedro&#10;María-Juan&#10;..."></textarea>
   <p style="margin:12px 0">Tiempo por pregunta: <select id="tiempo" style="font:inherit;padding:4px 8px;border-radius:6px"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="0" selected>Sin límite</option></select></p>
   <p style="margin:12px 0"><button class="sec" onclick="ejemplo()">Cargar equipos de ejemplo</button> <button onclick="empezar()">Empezar</button></p>
   <div id="err"></div>
@@ -104,6 +109,20 @@ const $=id=>document.getElementById(id);
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let G=null, ROT=0, SPIN=false, rq=0;
 
+function sortear(){
+  const n=$("pers").value.split(/[\n,;]+/).map(x=>x.trim().replace(/\s+/g," ")).filter(Boolean);
+  $("err").textContent=""; $("prev").innerHTML="";
+  if(n.length<4){ $("err").textContent="Escribe al menos 4 personas para armar equipos de 2 o 3."; return; }
+  const k=Math.ceil(n.length/3);
+  if(k>6){ $("err").textContent="Máximo 18 personas (6 equipos de 3)."; return; }
+  for(let i=n.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [n[i],n[j]]=[n[j],n[i]]; }
+  const base=Math.floor(n.length/k), extra=n.length%k, eq=[]; let c=0;
+  for(let i=0;i<k;i++){ const tam=base+(i<extra?1:0); eq.push(n.slice(c,c+tam).join("-")); c+=tam; }
+  $("teams").value=eq.join("\n");
+  $("cuentaP").textContent=n.length+" personas → "+k+" equipos";
+  $("prev").innerHTML=eq.map((e,i)=>`<div style="background:#ffffff18;border-radius:10px;padding:8px 14px;margin:6px 0;text-align:left"><b style="color:var(--oro)">Equipo ${i+1}</b> · ${esc(e)}</div>`).join("")
+    +'<p class="nota" style="opacity:.75;font-size:.9rem;margin:6px 0">¿No te convencen? Pulsa otra vez «Armar equipos» para volver a sortear.</p>';
+}
 function ejemplo(){ $("teams").value="Los Aces\nDoble Falta\nSaque y Volea\nRevés a Dos Manos"; }
 function empezar(){
   const t=$("teams").value.split("\n").map(s=>s.trim()).filter(Boolean);
