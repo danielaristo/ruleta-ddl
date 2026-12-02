@@ -112,8 +112,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--oro)}
 
 <script>
 const $=id=>document.getElementById(id);
-let FOTOS=[], ORDEN=[], POS=0, SEG=5, PAUSA=5, RONDA=1, PAUSADO=false, TIMER=null, SONIDO=true, ACTX=null, FASE="";
-try{ const g=JSON.parse(localStorage.getItem("ddlQuienEs")||"{}"); if(g.seg)SEG=g.seg; if(g.pausa)PAUSA=g.pausa; if(g.sonido===false)SONIDO=false; }catch(e){}
+let FOTOS=[], ORDEN=[], POS=0, SEG=5, PAUSA=10, RONDA=1, PAUSADO=false, TIMER=null, SONIDO=true, ACTX=null, FASE="";
+try{ const g=JSON.parse(localStorage.getItem("ddlQuienEs")||"{}"); if(g.seg)SEG=g.seg; if(g.pausa10)PAUSA=g.pausa10; if(g.sonido===false)SONIDO=false; }catch(e){}
 
 /* ---------- carga de fotos ---------- */
 function nombreDe(archivo){
@@ -155,7 +155,7 @@ function pintarChips(){
   OPC.forEach(s=>{ const b=document.createElement("button"); b.textContent=s+" s"; if(s===PAUSA)b.className="on";
     b.onclick=()=>{PAUSA=s;guardar();pintarChips()}; $("chipsPausa").appendChild(b); });
 }
-function guardar(){ try{localStorage.setItem("ddlQuienEs",JSON.stringify({seg:SEG,pausa:PAUSA,sonido:SONIDO}))}catch(e){} }
+function guardar(){ try{localStorage.setItem("ddlQuienEs",JSON.stringify({seg:SEG,pausa10:PAUSA,sonido:SONIDO}))}catch(e){} }
 function toggleSonido(){ SONIDO=!SONIDO; $("mut").textContent=SONIDO?"🔊":"🔇"; guardar(); }
 $("mut").textContent=SONIDO?"🔊":"🔇";
 function pitido(f,d){
@@ -226,10 +226,10 @@ function ocultar(){
   FASE="oculta"; pitido(220,.35); $("seg").textContent="";
   if(RONDA===1){
     /* sin respuesta: se muestra el número de la foto y, tras la pausa, pasa sola a la siguiente */
-    $("escena").innerHTML='<div id="oculta">'+(POS+1)+'</div>';
+    $("escena").innerHTML='<div id="oculta" style="flex-direction:column"><div>'+(POS+1)+'</div><div style="font:600 clamp(1rem,2.4vw,1.5rem) Georgia,serif;letter-spacing:.04em;opacity:.9;margin-top:6px">Anoten su respuesta ✍️</div></div>';
     $("tiempo").classList.remove("hide"); $("barra").style.transform="scaleX(1)";
     botones([btnPausa(),[POS+1<ORDEN.length?"Siguiente ahora":"Terminar",avanzar1,true]]);
-    cuenta(PAUSA*1000,()=>{},avanzar1);
+    cuenta(PAUSA*1000,s=>{ $("seg").textContent=s>0?s:""; },avanzar1);
     return;
   }
   $("escena").innerHTML='<div id="oculta">?</div>';
