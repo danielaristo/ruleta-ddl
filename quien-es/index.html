@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>¿Quién es?</title>
+<style>
+:root{--verde:#0b3d2e;--verde2:#0f4b39;--crema:#f6f1e3;--oro:#c9a227;--rojo:#c0392b;--tinta:#1d2a24;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--verde);color:var(--crema);font:16px/1.4 "Segoe UI",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+h1,h2{font-family:Georgia,serif;margin:0}
+button,.btn{font:600 1.15rem "Segoe UI",system-ui,sans-serif;cursor:pointer;border:0;border-radius:40px;padding:14px 34px;background:var(--oro);color:var(--verde);touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:inline-block;text-align:center}
+button:disabled{opacity:.3;cursor:default}
+button.sec,.btn.sec{background:transparent;color:var(--crema);border:2px solid #ffffff55;font-size:.95rem;padding:8px 20px}
+.hide{display:none!important}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;flex-wrap:wrap}
+header .logo{width:128px;height:68px;border-radius:8px;box-shadow:0 2px 8px #0007}
+header h1{font-size:1.9rem;letter-spacing:.06em}
+header p{margin:0;opacity:.85}
+header .sp{flex:1}
+
+#setup{max-width:680px;margin:0 auto;padding:10px 18px 30px;text-align:center;display:grid;gap:16px}
+#setup .caja{background:var(--verde2);border-radius:16px;padding:16px}
+#cuenta{font:700 1.5rem Georgia,serif;min-height:34px}
+#aviso{color:#ffb4a8;font-weight:600;min-height:22px}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chips button{padding:8px 20px;font-size:1rem;background:transparent;color:var(--crema);border:2px solid #ffffff55}
+.chips button.on{background:var(--oro);color:var(--verde);border-color:var(--oro)}
+#setup label.chk{display:flex;gap:10px;justify-content:center;align-items:center}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--oro)}
+.nota{opacity:.75;font-size:.9rem}
+#inp{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+#juego{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 18px 22px;text-align:center}
+#fase{font-weight:600;font-size:.9rem;letter-spacing:.2em;text-transform:uppercase;color:var(--oro)}
+:root{--alto:calc(100vh - 235px);--alto:calc(100svh - 235px)}
+#zona{position:relative;width:min(98vw,1200px)}
+#escena{position:relative;width:100%;height:max(300px,var(--alto));display:flex;align-items:center;justify-content:center}
+.marco{background:var(--crema);padding:12px 12px 8px;border-radius:6px;box-shadow:0 12px 34px #000a;transform:rotate(-1deg);max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center}
+.marco img{display:block;width:auto;height:calc(max(300px,var(--alto)) - 78px);max-width:100%;object-fit:contain;background:var(--crema)}
+.marco .pie{color:var(--tinta);font:700 clamp(1.4rem,3.4vw,2.2rem) Georgia,serif;padding:6px 6px 0;min-height:52px;overflow-wrap:anywhere}
+#oculta{height:calc(max(300px,var(--alto)) - 20px);aspect-ratio:3/4;max-width:92vw;border-radius:10px;border:4px dashed #ffffff44;display:flex;align-items:center;justify-content:center;font:700 clamp(6rem,20vw,11rem) Georgia,serif;color:var(--oro);opacity:.85}
+#listo{font:700 clamp(1.6rem,4vw,2.6rem) Georgia,serif;opacity:.95}
+#tiempo{width:min(94vw,900px);height:14px;background:#ffffff22;border-radius:8px;overflow:hidden}
+#barra{height:100%;width:100%;background:var(--oro);transform-origin:left}
+#seg{position:absolute;top:10px;right:10px;min-width:84px;height:84px;padding:0 14px;border-radius:42px;background:#000b;border:3px solid var(--oro);display:flex;align-items:center;justify-content:center;font:700 3rem Georgia,serif;line-height:1;color:var(--crema)}
+#seg:empty{display:none}
+#acc{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:56px}
+.jugando header p{display:none}
+.jugando header .logo{width:96px;height:51px}
+.jugando header h1{font-size:1.5rem}
+#fin{max-width:560px;margin:30px auto;text-align:center;display:grid;gap:18px}
+#fin h2{font-size:2.4rem}
+</style>
+</head>
+<body>
+<header>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" class="logo" role="img" aria-label="DDL · Dobles de los Lunes"><rect width="760" height="400" rx="28" fill="#16213E"/><g stroke="#D2F23A" stroke-opacity="0.55" stroke-width="2.4" fill="none"><line x1="60" y1="63.0" x2="700" y2="63.0"/><line x1="60" y1="285.0" x2="700" y2="285.0"/><line x1="207.33333333333334" y1="63.0" x2="207.33333333333334" y2="285.0"/><line x1="552.6666666666666" y1="63.0" x2="552.6666666666666" y2="285.0"/><line x1="207.33333333333334" y1="174.0" x2="552.6666666666666" y2="174.0"/></g><rect x="60" y="26" width="640" height="296" fill="none" stroke="#D2F23A" stroke-opacity="0.9" stroke-width="4"/><line x1="380.0" y1="17" x2="380.0" y2="331" stroke="#D2F23A" stroke-opacity="0.9" stroke-width="3.2"/><circle cx="380.0" cy="17" r="4.2" fill="#D2F23A" fill-opacity="0.9"/><circle cx="380.0" cy="331" r="4.2" fill="#D2F23A" fill-opacity="0.9"/><circle cx="650" cy="140" r="38" fill="#16213E"/><defs>
+<radialGradient id="rgd1b" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#EAFB6A"/><stop offset=".5" stop-color="#D3F23C"/><stop offset="1" stop-color="#97B818"/></radialGradient>
+<radialGradient id="shd1b" cx=".5" cy=".5" r=".5"><stop offset=".62" stop-color="#1a2a00" stop-opacity="0"/><stop offset="1" stop-color="#1a2a00" stop-opacity=".42"/></radialGradient>
+<filter id="fed1b" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7"/>
+<feColorMatrix values="0 0 0 0 .25  0 0 0 0 .35  0 0 0 0 0  1.5 0 0 0 -.55"/></filter>
+<filter id="bld1b"><feGaussianBlur stdDeviation="2.4299999999999997"/></filter>
+<clipPath id="bcd1b"><circle cx="650" cy="140" r="27"/></clipPath></defs>
+<circle cx="650" cy="140" r="27" fill="url(#rgd1b)"/>
+<g clip-path="url(#bcd1b)">
+<rect x="623" y="113" width="54" height="54" filter="url(#fed1b)" opacity=".9"/>
+<g fill="none" stroke="#3f5600" stroke-opacity=".35" stroke-width="4.360500000000001" transform="translate(0.324 0.675) rotate(-28 650 140)">
+<circle cx="612.2" cy="140" r="27.0"/><circle cx="687.8" cy="140" r="27.0"/></g>
+<g fill="none" stroke="#F6F9E3" stroke-width="2.2950000000000004" transform="translate(0 0) rotate(-28 650 140)">
+<circle cx="612.2" cy="140" r="27.0"/><circle cx="687.8" cy="140" r="27.0"/></g>
+<circle cx="650" cy="140" r="27" fill="url(#shd1b)"/>
+<ellipse cx="640.55" cy="127.85" rx="10.26" ry="5.94" fill="#fff" opacity=".28" filter="url(#bld1b)" transform="rotate(-30 640.55 127.85)"/></g><g transform="translate(91.0 74.0)"><path d="M0 0H100A100 100 0 0 1 100 200H0Z M44 44V156H100A56 56 0 0 0 100 44ZM224 0H324A100 100 0 0 1 324 200H224Z M268 44V156H324A56 56 0 0 0 324 44ZM448 0H492V156H578V200H448Z" fill="#FFFFFF" fill-rule="evenodd" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round"/></g><path d="M174.85693359375 372.0V352.3984375H178.97021484375Q181.92822265625 352.3984375 183.64208984375 352.982421875Q185.48291015625 353.5537109375 186.98095703125 354.9248046875Q190.01513671875 357.6923828125 190.01513671875 362.19921875Q190.01513671875 366.71875 186.85400390625 369.51171875Q185.26708984375 370.908203125 183.52783203125 371.4541015625Q181.90283203125 372.0 178.91943359375 372.0ZM177.81494140625 369.2197265625H179.14794921875Q181.14111328125 369.2197265625 182.46142578125 368.80078125Q183.78173828125 368.3564453125 184.84814453125 367.3916015625Q187.03173828125 365.3984375 187.03173828125 362.19921875Q187.03173828125 358.974609375 184.87353515625 356.96875Q182.93115234375 355.1787109375 179.14794921875 355.1787109375H177.81494140625ZM199.75732421875 362.1103515625Q199.75732421875 357.9716796875 202.79150390625 355.0009765625Q205.81298828125 352.0302734375 210.05322265625 352.0302734375Q214.24267578125 352.0302734375 217.23876953125 355.0263671875Q220.24755859375 358.0224609375 220.24755859375 362.224609375Q220.24755859375 366.4521484375 217.22607421875 369.3974609375Q214.19189453125 372.35546875 209.90087890625 372.35546875Q206.10498046875 372.35546875 203.08349609375 369.7275390625Q199.75732421875 366.8203125 199.75732421875 362.1103515625ZM202.74072265625 362.1484375Q202.74072265625 365.3984375 204.92431640625 367.4931640625Q207.09521484375 369.587890625 209.93896484375 369.587890625Q213.02392578125 369.587890625 215.14404296875 367.455078125Q217.26416015625 365.296875 217.26416015625 362.19921875Q217.26416015625 359.0634765625 215.16943359375 356.943359375Q213.08740234375 354.810546875 210.01513671875 354.810546875Q206.95556640625 354.810546875 204.84814453125 356.943359375Q202.74072265625 359.05078125 202.74072265625 362.1484375ZM230.96728515625 372.0V352.3984375H233.91259765625Q235.88037109375 352.3984375 237.04833984375 352.703125Q238.22900390625 353.0078125 239.04150390625 353.7314453125Q239.86669921875 354.48046875 240.34912109375 355.59765625Q240.84423828125 356.7275390625 240.84423828125 357.8828125Q240.84423828125 359.990234375 239.23193359375 361.4501953125Q240.79345703125 361.9833984375 241.69482421875 363.31640625Q242.60888671875 364.63671875 242.60888671875 366.388671875Q242.60888671875 368.6865234375 240.98388671875 370.2734375Q240.00634765625 371.2509765625 238.78759765625 371.6318359375Q237.45458984375 372.0 235.44873046875 372.0ZM233.92529296875 360.8154296875H234.85205078125Q236.50244140625 360.8154296875 237.2705078125 360.08544921875Q238.03857421875 359.35546875 238.03857421875 357.93359375Q238.03857421875 356.5498046875 237.25146484375 355.83251953125Q236.46435546875 355.115234375 234.96630859375 355.115234375H233.92529296875ZM233.92529296875 369.2197265625H235.75341796875Q237.75927734375 369.2197265625 238.69873046875 368.4326171875Q239.68896484375 367.58203125 239.68896484375 366.2744140625Q239.68896484375 365.0048828125 238.73681640625 364.1416015625Q237.81005859375 363.291015625 235.42333984375 363.291015625H233.92529296875ZM256.29931640625 352.3984375V369.2197265625H262.06298828125V372.0H253.34130859375V352.3984375ZM282.68505859375 355.1787109375H274.82666015625V359.888671875H282.45654296875V362.6689453125H274.82666015625V369.2197265625H282.68505859375V372.0H271.86865234375V352.3984375H282.68505859375ZM304.65283203125 355.318359375 302.25341796875 356.740234375Q301.58056640625 355.572265625 300.97119140625 355.216796875Q300.33642578125 354.810546875 299.33349609375 354.810546875Q298.10205078125 354.810546875 297.28955078125 355.5087890625Q296.47705078125 356.1943359375 296.47705078125 357.2353515625Q296.47705078125 358.669921875 298.60986328125 359.5458984375L300.56494140625 360.345703125Q302.95166015625 361.310546875 304.05615234375 362.70068359375Q305.16064453125 364.0908203125 305.16064453125 366.109375Q305.16064453125 368.8134765625 303.35791015625 370.578125Q301.54248046875 372.35546875 298.85107421875 372.35546875Q296.29931640625 372.35546875 294.63623046875 370.8447265625Q292.99853515625 369.333984375 292.59228515625 366.591796875L295.58837890625 365.931640625Q295.79150390625 367.658203125 296.29931640625 368.318359375Q297.21337890625 369.587890625 298.96533203125 369.587890625Q300.34912109375 369.587890625 301.26318359375 368.6611328125Q302.17724609375 367.734375 302.17724609375 366.3125Q302.17724609375 365.7412109375 302.0185546875 365.26513671875Q301.85986328125 364.7890625 301.5234375 364.38916015625Q301.18701171875 363.9892578125 300.65380859375 363.64013671875Q300.12060546875 363.291015625 299.38427734375 362.9736328125L297.49267578125 362.1865234375Q293.46826171875 360.4853515625 293.46826171875 357.2099609375Q293.46826171875 355.0009765625 295.15673828125 353.515625Q296.84521484375 352.017578125 299.35888671875 352.017578125Q302.74853515625 352.017578125 304.65283203125 355.318359375ZM330.75146484375 372.0V352.3984375H334.86474609375Q337.82275390625 352.3984375 339.53662109375 352.982421875Q341.37744140625 353.5537109375 342.87548828125 354.9248046875Q345.90966796875 357.6923828125 345.90966796875 362.19921875Q345.90966796875 366.71875 342.74853515625 369.51171875Q341.16162109375 370.908203125 339.42236328125 371.4541015625Q337.79736328125 372.0 334.81396484375 372.0ZM333.70947265625 369.2197265625H335.04248046875Q337.03564453125 369.2197265625 338.35595703125 368.80078125Q339.67626953125 368.3564453125 340.74267578125 367.3916015625Q342.92626953125 365.3984375 342.92626953125 362.19921875Q342.92626953125 358.974609375 340.76806640625 356.96875Q338.82568359375 355.1787109375 335.04248046875 355.1787109375H333.70947265625ZM367.44580078125 355.1787109375H359.58740234375V359.888671875H367.21728515625V362.6689453125H359.58740234375V369.2197265625H367.44580078125V372.0H356.62939453125V352.3984375H367.44580078125ZM396.31201171875 352.3984375V369.2197265625H402.07568359375V372.0H393.35400390625V352.3984375ZM410.90380859375 362.1103515625Q410.90380859375 357.9716796875 413.93798828125 355.0009765625Q416.95947265625 352.0302734375 421.19970703125 352.0302734375Q425.38916015625 352.0302734375 428.38525390625 355.0263671875Q431.39404296875 358.0224609375 431.39404296875 362.224609375Q431.39404296875 366.4521484375 428.37255859375 369.3974609375Q425.33837890625 372.35546875 421.04736328125 372.35546875Q417.25146484375 372.35546875 414.22998046875 369.7275390625Q410.90380859375 366.8203125 410.90380859375 362.1103515625ZM413.88720703125 362.1484375Q413.88720703125 365.3984375 416.07080078125 367.4931640625Q418.24169921875 369.587890625 421.08544921875 369.587890625Q424.17041015625 369.587890625 426.29052734375 367.455078125Q428.41064453125 365.296875 428.41064453125 362.19921875Q428.41064453125 359.0634765625 426.31591796875 356.943359375Q424.23388671875 354.810546875 421.16162109375 354.810546875Q418.10205078125 354.810546875 415.99462890625 356.943359375Q413.88720703125 359.05078125 413.88720703125 362.1484375ZM453.19677734375 355.318359375 450.79736328125 356.740234375Q450.12451171875 355.572265625 449.51513671875 355.216796875Q448.88037109375 354.810546875 447.87744140625 354.810546875Q446.64599609375 354.810546875 445.83349609375 355.5087890625Q445.02099609375 356.1943359375 445.02099609375 357.2353515625Q445.02099609375 358.669921875 447.15380859375 359.5458984375L449.10888671875 360.345703125Q451.49560546875 361.310546875 452.60009765625 362.70068359375Q453.70458984375 364.0908203125 453.70458984375 366.109375Q453.70458984375 368.8134765625 451.90185546875 370.578125Q450.08642578125 372.35546875 447.39501953125 372.35546875Q444.84326171875 372.35546875 443.18017578125 370.8447265625Q441.54248046875 369.333984375 441.13623046875 366.591796875L444.13232421875 365.931640625Q444.33544921875 367.658203125 444.84326171875 368.318359375Q445.75732421875 369.587890625 447.50927734375 369.587890625Q448.89306640625 369.587890625 449.80712890625 368.6611328125Q450.72119140625 367.734375 450.72119140625 366.3125Q450.72119140625 365.7412109375 450.5625 365.26513671875Q450.40380859375 364.7890625 450.0673828125 364.38916015625Q449.73095703125 363.9892578125 449.19775390625 363.64013671875Q448.66455078125 363.291015625 447.92822265625 362.9736328125L446.03662109375 362.1865234375Q442.01220703125 360.4853515625 442.01220703125 357.2099609375Q442.01220703125 355.0009765625 443.70068359375 353.515625Q445.38916015625 352.017578125 447.90283203125 352.017578125Q451.29248046875 352.017578125 453.19677734375 355.318359375ZM482.25341796875 352.3984375V369.2197265625H488.01708984375V372.0H479.29541015625V352.3984375ZM500.78076171875 352.3984375V364.205078125Q500.78076171875 366.7314453125 501.60595703125 367.8994140625Q502.83740234375 369.587890625 505.07177734375 369.587890625Q507.31884765625 369.587890625 508.55029296875 367.8994140625Q509.37548828125 366.76953125 509.37548828125 364.205078125V352.3984375H512.33349609375V365.017578125Q512.33349609375 368.115234375 510.40380859375 370.12109375Q508.23291015625 372.35546875 505.07177734375 372.35546875Q501.91064453125 372.35546875 499.75244140625 370.12109375Q497.82275390625 368.115234375 497.82275390625 365.017578125V352.3984375ZM524.03076171875 372.0V351.0654296875L538.32568359375 366.0205078125V352.3984375H541.28369140625V373.193359375L526.98876953125 358.2763671875V372.0ZM563.79736328125 355.1787109375H555.93896484375V359.888671875H563.56884765625V362.6689453125H555.93896484375V369.2197265625H563.79736328125V372.0H552.98095703125V352.3984375H563.79736328125ZM585.76513671875 355.318359375 583.36572265625 356.740234375Q582.69287109375 355.572265625 582.08349609375 355.216796875Q581.44873046875 354.810546875 580.44580078125 354.810546875Q579.21435546875 354.810546875 578.40185546875 355.5087890625Q577.58935546875 356.1943359375 577.58935546875 357.2353515625Q577.58935546875 358.669921875 579.72216796875 359.5458984375L581.67724609375 360.345703125Q584.06396484375 361.310546875 585.16845703125 362.70068359375Q586.27294921875 364.0908203125 586.27294921875 366.109375Q586.27294921875 368.8134765625 584.47021484375 370.578125Q582.65478515625 372.35546875 579.96337890625 372.35546875Q577.41162109375 372.35546875 575.74853515625 370.8447265625Q574.11083984375 369.333984375 573.70458984375 366.591796875L576.70068359375 365.931640625Q576.90380859375 367.658203125 577.41162109375 368.318359375Q578.32568359375 369.587890625 580.07763671875 369.587890625Q581.46142578125 369.587890625 582.37548828125 368.6611328125Q583.28955078125 367.734375 583.28955078125 366.3125Q583.28955078125 365.7412109375 583.130859375 365.26513671875Q582.97216796875 364.7890625 582.6357421875 364.38916015625Q582.29931640625 363.9892578125 581.76611328125 363.64013671875Q581.23291015625 363.291015625 580.49658203125 362.9736328125L578.60498046875 362.1865234375Q574.58056640625 360.4853515625 574.58056640625 357.2099609375Q574.58056640625 355.0009765625 576.26904296875 353.515625Q577.95751953125 352.017578125 580.47119140625 352.017578125Q583.86083984375 352.017578125 585.76513671875 355.318359375Z" fill="#FFFFFF"/><line x1="60" y1="364" x2="154.50830078125" y2="364" stroke="#D2F23A" stroke-width="2.4" stroke-opacity=".85"/><line x1="605.49169921875" y1="364" x2="700" y2="364" stroke="#D2F23A" stroke-width="2.4" stroke-opacity=".85"/></svg>
+  <div><h1>¿QUIÉN ES?</h1><p id="sub">Adivina quién es por la foto de cuando era niño o niña</p></div>
+  <span class="sp"></span>
+  <button class="sec" id="mut" onclick="toggleSonido()" aria-label="Sonido">🔊</button>
+  <button class="sec hide" id="salir" onclick="volverInicio()">Salir</button>
+</header>
+
+<section id="setup">
+  <div class="caja">
+    <label class="btn" for="inp">📷 Cargar fotos</label>
+    <input id="inp" type="file" accept="image/*" multiple>
+    <div id="cuenta">Aún no hay fotos</div>
+    <div id="aviso"></div>
+    <div class="nota">Elige varias a la vez. Las fotos se quedan en este dispositivo: no se suben a ningún sitio. Si el archivo se llama <b>Rafael Nadal.jpg</b>, esa será la respuesta que se muestra.</div>
+  </div>
+  <div class="caja">
+    <div style="margin-bottom:8px;font-weight:600">Segundos que se ve cada foto</div>
+    <div class="chips" id="chipsSeg"></div>
+    <br>
+    <label class="chk"><input type="checkbox" id="mezclar" checked> Mezclar el orden</label>
+    <label class="chk" style="margin-top:6px"><input type="checkbox" id="repetir" checked> Permitir volver a verla</label>
+  </div>
+  <div><button id="empezar" onclick="empezar()" disabled>Empezar</button></div>
+</section>
+
+<section id="juego" class="hide">
+  <div id="fase"></div>
+  <div id="zona"><div id="escena"></div><div id="seg"></div></div>
+  <div id="tiempo" class="hide"><div id="barra"></div></div>
+  <div id="acc"></div>
+</section>
+
+<section id="fin" class="hide">
+  <h2>🎾 ¡Se acabaron las fotos!</h2>
+  <p>¿Cuántos acertaron?</p>
+  <div><button onclick="empezar()">Jugar de nuevo</button> <button class="sec" onclick="volverInicio()">Cambiar fotos</button></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+let FOTOS=[], ORDEN=[], POS=0, SEG=5, TIMER=null, SONIDO=true, ACTX=null, FASE="";
+try{ const g=JSON.parse(localStorage.getItem("ddlQuienEs")||"{}"); if(g.seg)SEG=g.seg; if(g.sonido===false)SONIDO=false; }catch(e){}
+
+/* ---------- carga de fotos ---------- */
+function nombreDe(archivo){
+  let n=archivo.replace(/\.[^.]+$/,"").replace(/[_]+/g," ").replace(/\s+/g," ").trim();
+  if(/^(img|dsc|pxl|mvimg|image|imagen|photo|foto|whatsapp|screenshot|captura)\b/i.test(n)||!/[a-záéíóúñ]/i.test(n)) return "";
+  return n;
+}
+function cargarImagen(f){
+  return new Promise(res=>{
+    const url=URL.createObjectURL(f), im=new Image();
+    im.onload=()=>res({url,nombre:nombreDe(f.name||"")});
+    im.onerror=()=>{URL.revokeObjectURL(url);res(null)};
+    im.src=url;
+  });
+}
+async function procesar(archivos){
+  $("aviso").textContent=""; $("cuenta").textContent="Cargando…";
+  const nuevas=[]; let malas=0;
+  for(const f of archivos){ const r=await cargarImagen(f); if(r) nuevas.push(r); else malas++; }
+  FOTOS=FOTOS.concat(nuevas);
+  pintarCuenta();
+  if(malas) $("aviso").textContent=malas+" archivo(s) no se pudieron leer (¿no son imágenes?)";
+}
+function pintarCuenta(){
+  const n=FOTOS.length, sn=FOTOS.filter(f=>!f.nombre).length;
+  $("cuenta").textContent=n?n+(n===1?" foto cargada":" fotos cargadas"):"Aún no hay fotos";
+  if(n&&sn) $("aviso").textContent=sn+" sin nombre en el archivo: no se mostrará respuesta.";
+  $("empezar").disabled=!n;
+}
+$("inp").addEventListener("change",e=>{ const a=[...e.target.files]; e.target.value=""; if(a.length)procesar(a); });
+
+/* ---------- opciones ---------- */
+const OPC=[3,5,8,10];
+function pintarChips(){
+  $("chipsSeg").innerHTML="";
+  OPC.forEach(s=>{ const b=document.createElement("button"); b.textContent=s+" s"; if(s===SEG)b.className="on";
+    b.onclick=()=>{SEG=s;guardar();pintarChips()}; $("chipsSeg").appendChild(b); });
+}
+function guardar(){ try{localStorage.setItem("ddlQuienEs",JSON.stringify({seg:SEG,sonido:SONIDO}))}catch(e){} }
+function toggleSonido(){ SONIDO=!SONIDO; $("mut").textContent=SONIDO?"🔊":"🔇"; guardar(); }
+$("mut").textContent=SONIDO?"🔊":"🔇";
+function pitido(f,d){
+  if(!SONIDO)return;
+  try{
+    ACTX=ACTX||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ACTX.createOscillator(), g=ACTX.createGain();
+    o.frequency.value=f; o.connect(g); g.connect(ACTX.destination);
+    g.gain.setValueAtTime(.18,ACTX.currentTime); g.gain.exponentialRampToValueAtTime(.001,ACTX.currentTime+d);
+    o.start(); o.stop(ACTX.currentTime+d);
+  }catch(e){}
+}
+
+/* ---------- juego ---------- */
+function mezcla(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function empezar(){
+  ORDEN=FOTOS.map((_,i)=>i); if($("mezclar").checked)mezcla(ORDEN); POS=0;
+  document.body.classList.add("jugando"); $("setup").classList.add("hide"); $("fin").classList.add("hide"); $("juego").classList.remove("hide"); $("salir").classList.remove("hide");
+  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").catch(()=>{}); }catch(e){}
+  listo();
+}
+function volverInicio(){
+  document.body.classList.remove("jugando"); detener(); $("juego").classList.add("hide"); $("fin").classList.add("hide"); $("salir").classList.add("hide"); $("setup").classList.remove("hide");
+}
+function detener(){ if(TIMER){clearInterval(TIMER);TIMER=null} }
+function actual(){ return FOTOS[ORDEN[POS]]; }
+function botones(lista){
+  $("acc").innerHTML="";
+  lista.forEach(([txt,fn,sec])=>{ const b=document.createElement("button"); b.textContent=txt; if(sec)b.className="sec"; b.onclick=fn; $("acc").appendChild(b); });
+}
+function rotulo(){ $("fase").textContent="Foto "+(POS+1)+" de "+ORDEN.length; }
+
+function listo(){
+  detener(); FASE="listo"; rotulo();
+  $("escena").innerHTML='<div id="listo">¿Preparados? 👀</div>';
+  $("tiempo").classList.add("hide"); $("seg").textContent="";
+  botones([["Mostrar foto ("+SEG+" s)",mostrar]]);
+}
+function mostrar(){
+  detener(); FASE="viendo"; rotulo();
+  const f=actual();
+  $("escena").innerHTML='<div class="marco"><img alt="" src="'+f.url+'"><div class="pie">&nbsp;</div></div>';
+  $("tiempo").classList.remove("hide"); botones([]);
+  const t0=Date.now(), dur=SEG*1000; let ult=SEG+1;
+  const barra=$("barra"); barra.style.transform="scaleX(1)";
+  const paso=()=>{
+    const rest=Math.max(0,dur-(Date.now()-t0));
+    barra.style.transform="scaleX("+(rest/dur)+")";
+    const s=Math.ceil(rest/1000);
+    if(s!==ult){ ult=s; $("seg").textContent=s>0?s:""; if(s>0&&s<=3)pitido(660,.12); }
+    if(rest<=0){ detener(); ocultar(); }
+  };
+  paso(); TIMER=setInterval(paso,50);
+}
+function ocultar(){
+  FASE="oculta"; pitido(220,.35);
+  $("escena").innerHTML='<div id="oculta">?</div>';
+  $("tiempo").classList.add("hide"); $("seg").textContent="";
+  const b=[]; const f=actual();
+  if(f.nombre) b.push(["Ver respuesta",respuesta]);
+  if($("repetir").checked) b.push(["Volver a verla",mostrar,true]);
+  b.push([POS+1<ORDEN.length?"Siguiente":"Terminar",siguiente,!!f.nombre]);
+  botones(b);
+}
+function respuesta(){
+  FASE="resp"; const f=actual();
+  $("escena").innerHTML='<div class="marco"><img alt="" src="'+f.url+'"><div class="pie"></div></div>';
+  $("escena").querySelector(".pie").textContent=f.nombre;
+  $("seg").textContent="";
+  botones([[POS+1<ORDEN.length?"Siguiente":"Terminar",siguiente]]);
+}
+function siguiente(){
+  if(POS+1>=ORDEN.length){ detener(); document.body.classList.remove("jugando"); $("juego").classList.add("hide"); $("salir").classList.add("hide"); $("fin").classList.remove("hide"); return; }
+  POS++; listo();
+}
+document.addEventListener("keydown",e=>{
+  if($("juego").classList.contains("hide"))return;
+  const k=e.key;
+  if(k===" "||k==="Enter"){ e.preventDefault(); const p=$("acc").querySelector("button"); if(p)p.click(); }
+  else if(k==="r"||k==="R"){ if(FASE==="oculta"&&$("repetir").checked)mostrar(); }
+  else if(k==="a"||k==="A"){ if(FASE==="oculta"&&actual().nombre)respuesta(); }
+});
+const PRECARGA=[{"nombre": "Andrey Rublev", "url": "f/Andrey%20Rublev.webp"}, {"nombre": "Alexander Bublik", "url": "f/Alexander%20Bublik.webp"}, {"nombre": "Flavio Cobolli", "url": "f/Flavio%20Cobolli.png"}, {"nombre": "Lorenzo Musetti", "url": "f/Lorenzo%20Musetti.webp"}, {"nombre": "Karen Khachanov", "url": "f/Karen%20Khachanov.png"}, {"nombre": "Alexander Zverev", "url": "f/Alexander%20Zverev.png"}, {"nombre": "Reilly Opelka", "url": "f/Reilly%20Opelka.png"}, {"nombre": "Alex de Minaur", "url": "f/Alex%20de%20Minaur.png"}, {"nombre": "Tommy Paul", "url": "f/Tommy%20Paul.png"}, {"nombre": "Ben Shelton", "url": "f/Ben%20Shelton.png"}, {"nombre": "Juan Martín del Potro", "url": "f/Juan%20Mart%C3%ADn%20del%20Potro.png"}, {"nombre": "Roger Federer", "url": "f/Roger%20Federer.png"}, {"nombre": "Novak Djokovic", "url": "f/Novak%20Djokovic.webp"}, {"nombre": "Nick Kyrgios", "url": "f/Nick%20Kyrgios.webp"}, {"nombre": "Stefanos Tsitsipas", "url": "f/Stefanos%20Tsitsipas.png"}, {"nombre": "Dominic Thiem", "url": "f/Dominic%20Thiem.webp"}, {"nombre": "Andy Murray", "url": "f/Andy%20Murray.webp"}, {"nombre": "Hubert Hurkacz", "url": "f/Hubert%20Hurkacz.webp"}, {"nombre": "Casper Ruud", "url": "f/Casper%20Ruud.png"}, {"nombre": "Matteo Berrettini", "url": "f/Matteo%20Berrettini.png"}];
+FOTOS=PRECARGA.slice();
+pintarChips(); pintarCuenta();
+</script>
+</body>
+</html>
