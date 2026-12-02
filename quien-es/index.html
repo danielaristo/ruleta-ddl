@@ -90,9 +90,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--oro)}
   <div class="caja">
     <div style="margin-bottom:8px;font-weight:600">Segundos que se ve cada foto</div>
     <div class="chips" id="chipsSeg"></div>
-    <div style="margin:16px 0 8px;font-weight:600">Pausa entre fotos (para anotar)</div>
-    <div class="chips" id="chipsPausa"></div>
-    <div class="nota" style="margin-top:12px"><b>Ronda 1:</b> las fotos pasan solas, sin respuesta. <b>Ronda 2:</b> las vuelves a pasar tú, una a una, con la respuesta. El orden es siempre el mismo.</div>
+    <div class="nota" style="margin-top:12px"><b>Ronda 1:</b> las fotos pasan solas, una tras otra y sin respuesta. <b>Ronda 2:</b> las vuelves a pasar tú, una a una, con la respuesta. El orden es siempre el mismo.</div>
   </div>
   <div><button id="empezar" onclick="empezar(1)" disabled>Empezar ronda 1</button></div>
 </section>
@@ -112,8 +110,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--oro)}
 
 <script>
 const $=id=>document.getElementById(id);
-let FOTOS=[], ORDEN=[], POS=0, SEG=5, PAUSA=10, RONDA=1, PAUSADO=false, TIMER=null, SONIDO=true, ACTX=null, FASE="";
-try{ const g=JSON.parse(localStorage.getItem("ddlQuienEs")||"{}"); if(g.seg)SEG=g.seg; if(g.pausa10)PAUSA=g.pausa10; if(g.sonido===false)SONIDO=false; }catch(e){}
+let FOTOS=[], ORDEN=[], POS=0, SEG=10, RONDA=1, PAUSADO=false, TIMER=null, SONIDO=true, ACTX=null, FASE="";
+try{ const g=JSON.parse(localStorage.getItem("ddlQuienEs")||"{}"); if(g.seg10)SEG=g.seg10; if(g.sonido===false)SONIDO=false; }catch(e){}
 
 /* ---------- carga de fotos ---------- */
 function nombreDe(archivo){
@@ -149,13 +147,11 @@ $("inp").addEventListener("change",e=>{ const a=[...e.target.files]; e.target.va
 /* ---------- opciones ---------- */
 const OPC=[3,5,8,10];
 function pintarChips(){
-  $("chipsSeg").innerHTML=""; $("chipsPausa").innerHTML="";
+  $("chipsSeg").innerHTML="";
   OPC.forEach(s=>{ const b=document.createElement("button"); b.textContent=s+" s"; if(s===SEG)b.className="on";
     b.onclick=()=>{SEG=s;guardar();pintarChips()}; $("chipsSeg").appendChild(b); });
-  OPC.forEach(s=>{ const b=document.createElement("button"); b.textContent=s+" s"; if(s===PAUSA)b.className="on";
-    b.onclick=()=>{PAUSA=s;guardar();pintarChips()}; $("chipsPausa").appendChild(b); });
 }
-function guardar(){ try{localStorage.setItem("ddlQuienEs",JSON.stringify({seg:SEG,pausa10:PAUSA,sonido:SONIDO}))}catch(e){} }
+function guardar(){ try{localStorage.setItem("ddlQuienEs",JSON.stringify({seg10:SEG,sonido:SONIDO}))}catch(e){} }
 function toggleSonido(){ SONIDO=!SONIDO; $("mut").textContent=SONIDO?"🔊":"🔇"; guardar(); }
 $("mut").textContent=SONIDO?"🔊":"🔇";
 function pitido(f,d){
@@ -224,14 +220,7 @@ function mostrar(){
 }
 function ocultar(){
   FASE="oculta"; pitido(220,.35); $("seg").textContent="";
-  if(RONDA===1){
-    /* sin respuesta: se muestra el número de la foto y, tras la pausa, pasa sola a la siguiente */
-    $("escena").innerHTML='<div id="oculta" style="flex-direction:column"><div>'+(POS+1)+'</div><div style="font:600 clamp(1rem,2.4vw,1.5rem) Georgia,serif;letter-spacing:.04em;opacity:.9;margin-top:6px">Anoten su respuesta ✍️</div></div>';
-    $("tiempo").classList.remove("hide"); $("barra").style.transform="scaleX(1)";
-    botones([btnPausa(),[POS+1<ORDEN.length?"Siguiente ahora":"Terminar",avanzar1,true]]);
-    cuenta(PAUSA*1000,s=>{ $("seg").textContent=s>0?s:""; },avanzar1);
-    return;
-  }
+  if(RONDA===1){ avanzar1(); return; }   /* sin pausas: pasa directo a la siguiente foto */
   $("escena").innerHTML='<div id="oculta">?</div>';
   $("tiempo").classList.add("hide");
   const f=actual(), b=[];
