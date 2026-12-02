@@ -171,7 +171,7 @@ function empezar(r){
   RONDA=(r===2)?2:1; ORDEN=FOTOS.map((_,i)=>i); POS=0; PAUSADO=false;
   document.body.classList.add("jugando"); $("setup").classList.add("hide"); $("fin").classList.add("hide"); $("juego").classList.remove("hide"); $("salir").classList.remove("hide");
   try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").catch(()=>{}); }catch(e){}
-  listo();
+  if(RONDA===1) mostrar(); else listo();   /* ronda 1 arranca directo, sin pantallas intermedias */
 }
 function volverInicio(){
   PAUSADO=false; document.body.classList.remove("jugando"); detener(); $("juego").classList.add("hide"); $("fin").classList.add("hide"); $("salir").classList.add("hide"); $("setup").classList.remove("hide");
