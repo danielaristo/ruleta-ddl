@@ -90,9 +90,9 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--oro)}
   <div class="caja">
     <div style="margin-bottom:8px;font-weight:600">Segundos que se ve cada foto</div>
     <div class="chips" id="chipsSeg"></div>
-    <div class="nota" style="margin-top:12px"><b>Ronda 1:</b> las fotos pasan solas, una tras otra y sin respuesta. <b>Ronda 2:</b> las vuelves a pasar tú, una a una, con la respuesta. El orden es siempre el mismo.</div>
+    <div class="nota" style="margin-top:12px"><b>Ronda 1:</b> las fotos pasan solas, una tras otra y sin respuesta. <b>Con respuestas:</b> la foto se queda y a los 3 s aparece el nombre; las pasas tú. El orden es siempre el mismo.</div>
   </div>
-  <div><button id="empezar" onclick="empezar(1)" disabled>Empezar ronda 1</button></div>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button id="empezar" onclick="empezar(1)" disabled>Empezar ronda 1</button> <button id="conresp" onclick="empezar(2)" disabled style="background:transparent;color:var(--crema);border:2px solid var(--oro)">Ver fotos con respuestas</button></div>
 </section>
 
 <section id="juego" class="hide">
@@ -140,7 +140,7 @@ function pintarCuenta(){
   const n=FOTOS.length, sn=FOTOS.filter(f=>!f.nombre).length;
   $("cuenta").textContent=n?n+(n===1?" foto cargada":" fotos cargadas"):"Aún no hay fotos";
   if(n&&sn) $("aviso").textContent=sn+" sin nombre en el archivo: no se mostrará respuesta.";
-  $("empezar").disabled=!n;
+  $("empezar").disabled=!n; $("conresp").disabled=!n;
 }
 $("inp").addEventListener("change",e=>{ const a=[...e.target.files]; e.target.value=""; if(a.length)procesar(a); });
 
@@ -171,7 +171,7 @@ function empezar(r){
   RONDA=(r===2)?2:1; ORDEN=FOTOS.map((_,i)=>i); POS=0; PAUSADO=false;
   document.body.classList.add("jugando"); $("setup").classList.add("hide"); $("fin").classList.add("hide"); $("juego").classList.remove("hide"); $("salir").classList.remove("hide");
   try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").catch(()=>{}); }catch(e){}
-  if(RONDA===1) mostrar(); else listo();   /* ronda 1 arranca directo, sin pantallas intermedias */
+  if(RONDA===1) mostrar(); else verConRespuesta();   /* arrancan directo, sin pantallas intermedias */
 }
 function volverInicio(){
   PAUSADO=false; document.body.classList.remove("jugando"); detener(); $("juego").classList.add("hide"); $("fin").classList.add("hide"); $("salir").classList.add("hide"); $("setup").classList.remove("hide");
@@ -201,57 +201,44 @@ function cuenta(dur,alTic,alFin){
   paso(); TIMER=setInterval(paso,50);
 }
 
-function listo(){
-  detener(); FASE="listo"; PAUSADO=false; rotulo();
-  $("escena").innerHTML=RONDA===1
-    ? '<div id="listo">Ronda 1 · sin respuestas 👀<br><small style="font-size:.55em;opacity:.8">Anoten quién creen que es cada foto</small></div>'
-    : '<div id="listo">¿Preparados? 👀</div>';
-  $("tiempo").classList.add("hide"); $("seg").textContent="";
-  botones([[RONDA===1?"Empezar ("+SEG+" s por foto)":"Mostrar foto ("+SEG+" s)",mostrar]]);
-}
-function mostrar(){
+function mostrar(){   /* ronda 1: foto SEG s y pasa directo a la siguiente */
   detener(); FASE="viendo"; rotulo();
   const f=actual();
   $("escena").innerHTML='<div class="marco"><img alt="" src="'+f.url+'"><div class="pie">&nbsp;</div></div>';
   $("tiempo").classList.remove("hide");
-  botones(RONDA===1?[btnPausa()]:[]);
+  botones([btnPausa()]);
   $("barra").style.transform="scaleX(1)";
-  cuenta(SEG*1000,s=>{ $("seg").textContent=s>0?s:""; if(s>0&&s<=3)pitido(660,.12); },ocultar);
-}
-function ocultar(){
-  FASE="oculta"; pitido(220,.35); $("seg").textContent="";
-  if(RONDA===1){ avanzar1(); return; }   /* sin pausas: pasa directo a la siguiente foto */
-  $("escena").innerHTML='<div id="oculta">?</div>';
-  $("tiempo").classList.add("hide");
-  const f=actual(), b=[];
-  if(f.nombre) b.push(["Ver respuesta",respuesta]);
-  b.push(["Volver a verla",mostrar,true]);
-  b.push([POS+1<ORDEN.length?"Siguiente":"Terminar",siguiente,!!f.nombre]);
-  botones(b);
+  cuenta(SEG*1000,s=>{ $("seg").textContent=s>0?s:""; if(s>0&&s<=3)pitido(660,.12); },avanzar1);
 }
 function avanzar1(){
-  detener(); PAUSADO=false;
+  pitido(220,.35); detener(); PAUSADO=false;
   if(POS+1>=ORDEN.length){ fin(); return; }
   POS++; mostrar();
 }
-function respuesta(){
-  FASE="resp"; const f=actual();
-  $("escena").innerHTML='<div class="marco"><img alt="" src="'+f.url+'"><div class="pie"></div></div>';
-  $("escena").querySelector(".pie").textContent=f.nombre;
-  $("seg").textContent="";
-  botones([[POS+1<ORDEN.length?"Siguiente":"Terminar",siguiente]]);
+/* con respuestas: la foto se queda; a los 3 s aparece el nombre; el presentador pasa a la siguiente */
+function verConRespuesta(){
+  detener(); PAUSADO=false; FASE="resp"; rotulo();
+  const f=actual();
+  $("escena").innerHTML='<div class="marco"><img alt="" src="'+f.url+'"><div class="pie">¿Quién es?</div></div>';
+  const pie=$("escena").querySelector(".pie");
+  $("tiempo").classList.add("hide");
+  const b=[];
+  if(POS>0) b.push(["← Anterior",antResp,true]);
+  b.push([POS+1<ORDEN.length?"Siguiente →":"Terminar",sigResp]);
+  botones(b);
+  cuenta(3000,s=>{ $("seg").textContent=s>0?s:""; if(s>0)pitido(660,.12); },()=>{
+    $("seg").textContent=""; pie.textContent=f.nombre||"(sin nombre)"; pitido(880,.25);
+  });
 }
-function siguiente(){
-  if(POS+1>=ORDEN.length){ fin(); return; }
-  POS++; listo();
-}
+function sigResp(){ if(POS+1>=ORDEN.length){ fin(); return; } POS++; verConRespuesta(); }
+function antResp(){ if(POS>0){ POS--; verConRespuesta(); } }
 function fin(){
   detener(); PAUSADO=false;
   document.body.classList.remove("jugando"); $("juego").classList.add("hide"); $("salir").classList.add("hide"); $("fin").classList.remove("hide");
   if(RONDA===1){
     $("finT").textContent="🎾 Fin de la ronda 1";
     $("finP").textContent="Cuenten los aciertos. Ahora las pasamos otra vez, con la respuesta.";
-    $("finB").innerHTML='<button onclick="empezar(2)">Pasarlas con respuesta</button> <button class="sec" onclick="empezar(1)">Repetir ronda 1</button> <button class="sec" onclick="volverInicio()">Cambiar fotos</button>';
+    $("finB").innerHTML='<button onclick="empezar(2)">Ver fotos con respuestas</button> <button class="sec" onclick="empezar(1)">Repetir ronda 1</button> <button class="sec" onclick="volverInicio()">Cambiar fotos</button>';
   }else{
     $("finT").textContent="🎾 ¡Se acabaron las fotos!";
     $("finP").textContent="¿Quién acertó más?";
@@ -260,10 +247,12 @@ function fin(){
 }
 document.addEventListener("keydown",e=>{
   if($("juego").classList.contains("hide"))return;
-  const k=e.key;
-  if(k===" "||k==="Enter"){ e.preventDefault(); const p=$("acc").querySelector("button"); if(p)p.click(); }
-  else if(k==="r"||k==="R"){ if(FASE==="oculta"&&RONDA===2)mostrar(); }
-  else if(k==="a"||k==="A"){ if(FASE==="oculta"&&RONDA===2&&actual().nombre)respuesta(); }
+  if(FASE==="resp"){
+    if(e.key==="ArrowRight"||e.key===" "||e.key==="Enter"){ e.preventDefault(); sigResp(); }
+    else if(e.key==="ArrowLeft"){ e.preventDefault(); antResp(); }
+    return;
+  }
+  if(e.key===" "||e.key==="Enter"){ e.preventDefault(); const p=$("acc").querySelector("button"); if(p)p.click(); }
 });
 const PRECARGA=[{"nombre": "Stan Wawrinka", "url": "f/Stan%20Wawrinka.png"}, {"nombre": "Alexander Bublik", "url": "f/Alexander%20Bublik.webp"}, {"nombre": "Flavio Cobolli", "url": "f/Flavio%20Cobolli.png"}, {"nombre": "Lorenzo Musetti", "url": "f/Lorenzo%20Musetti.webp"}, {"nombre": "Karen Khachanov", "url": "f/Karen%20Khachanov.png"}, {"nombre": "Alexander Zverev", "url": "f/Alexander%20Zverev.png"}, {"nombre": "Reilly Opelka", "url": "f/Reilly%20Opelka.png"}, {"nombre": "Alex de Minaur", "url": "f/Alex%20de%20Minaur.png"}, {"nombre": "João Fonseca", "url": "f/Jo%C3%A3o%20Fonseca.png"}, {"nombre": "Jannik Sinner", "url": "f/Jannik%20Sinner.png"}, {"nombre": "Juan Martín del Potro", "url": "f/Juan%20Mart%C3%ADn%20del%20Potro.png"}, {"nombre": "Roger Federer", "url": "f/Roger%20Federer.png"}, {"nombre": "Novak Djokovic", "url": "f/Novak%20Djokovic.webp"}, {"nombre": "Nick Kyrgios", "url": "f/Nick%20Kyrgios.webp"}, {"nombre": "Stefanos Tsitsipas", "url": "f/Stefanos%20Tsitsipas.png"}, {"nombre": "Dominic Thiem", "url": "f/Dominic%20Thiem.webp"}, {"nombre": "Andy Murray", "url": "f/Andy%20Murray.webp"}, {"nombre": "Hubert Hurkacz", "url": "f/Hubert%20Hurkacz.webp"}, {"nombre": "Casper Ruud", "url": "f/Casper%20Ruud.png"}, {"nombre": "Matteo Berrettini", "url": "f/Matteo%20Berrettini.png"}];
 FOTOS=PRECARGA.slice();
